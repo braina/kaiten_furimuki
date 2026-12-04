@@ -96,7 +96,7 @@ svg text{font-family:var(--f-mono)} svg text:not([fill]){fill:var(--fg)}
   <div class="mid">
     <div class="pane vp"><div class="ov"><button id="mkHand" aria-pressed="true" title="手のひら：ドラッグで回転・右ドラッグで移動（D / Esc）"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>手のひら</button><button id="mkDraw" aria-pressed="false" title="マーカーで描く（D）"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>マーカー</button><span class="ovs"></span><button id="mkUndo" class="ib" title="元に戻す"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>元に戻す</button><button id="mkClear" class="ib" title="マーカーを全部消す"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>全部消す</button></div><div class="ov ovr"><select id="cam" aria-label="カメラ"><option value="ortho">平行投影</option><option value="persp">透視（望遠）</option><option value="wide">透視（広角）</option></select><button id="camReset" title="カメラを初期位置に戻す"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>リセット</button></div><canvas id="view3d" aria-label="キャラクターの3Dモデル（ドラッグで回転・右ドラッグで移動・ホイールで拡大）"></canvas><div id="status" class="status">モデルを読み込み中…</div></div>
     <div class="right" style="grid-template-rows:minmax(0,1fr)">
-      <div class="pane"><div class="ptop"><span class="prs"><span class="lb">プリセット</span><span class="seg"><button data-p="0,90">横顔→正面</button><button data-p="90,0">正面→横顔</button><button data-p="45,90">斜め→正面</button><button data-p="0,180">横顔→反対</button><button data-p="-30,90">後ろ寄り→正面</button></span></span><span class="seg evb"><button data-even="angle" title="円周上の角度で均等に並べる">角度で均等</button><button data-even="screen" title="画面上の距離で均等に並べる">画面で均等</button></span></div><span id="evNote" class="evn" hidden>回転の途中で画面上の点が折り返して重なるため、画面で均等にはできません</span>
+      <div class="pane"><div class="ptop"><span class="prs"><span class="lb">プリセット</span><span class="seg"><button data-p="0,90">横顔→正面</button><button data-p="90,0">正面→横顔</button><button data-p="45,90">斜め→正面</button><button data-p="0,180">横顔→反対</button><button data-p="-30,90">後ろ寄り→正面</button></span></span><span class="prs"><span class="lb">角度</span><input id="a0" type="number" min="-360" max="360" step="1" aria-label="始点の角度" style="width:4.5em">°→<input id="a1" type="number" min="-360" max="360" step="1" aria-label="終点の角度" style="width:4.5em">°<button id="flip" title="回転を左右反転（θ→180°−θ）">⇆ 左右反転</button></span><span class="seg evb"><button data-even="angle" title="円周上の角度で均等に並べる">角度で均等</button><button data-even="screen" title="画面上の距離で均等に並べる">画面で均等</button></span></div><span id="evNote" class="evn" hidden>回転の途中で画面上の点が折り返して重なるため、画面で均等にはできません</span>
         <svg id="top" viewBox="0 0 400 400" aria-label="真上から見た単位円。点をドラッグして角度を変更"></svg>
       </div>
     </div>
@@ -518,6 +518,7 @@ function drawTop(F,cur,c){
     const ox=px-CX,oy=py-CY,L=Math.hypot(ox,oy)||1;
     E("text",{x:px+ox/L*20,y:py+oy/L*20+4,"text-anchor":"middle","font-size":12,fill:col},s).textContent=lbl(i);
     if(!end) E("text",{x:px+ox/L*40,y:py+oy/L*40+4,"text-anchor":"middle","font-size":9,fill:V("muted"),"data-pk":i,"data-kind":"angle"},s).textContent=pc(f.pa);
+    { const d=end?40:54; E("text",{x:px+ox/L*d,y:py+oy/L*d+4,"text-anchor":"middle","font-size":10,"font-weight":600,fill:col,"pointer-events":"none"},s).textContent=(Math.round(f.th*10)/10)+"°"; }
     // 当たり判定（見えない大きめの円）
     E("circle",{cx:px,cy:py,r:14,fill:"transparent","data-c":i},s);
     if(!end&&scrOK) E("rect",{x:px-8,y:SY-12,width:16,height:24,fill:"transparent","data-x":i},s);
@@ -672,7 +673,7 @@ function update(fromDrag){
   const c=cfg();
 
   { const N=(c.n+2)*c.koma, f=Math.min(N,Math.round(S.t*(c.n+1)*c.koma+(S.tail||0))); $("tnow").textContent=`${sk(f)} / ${sk(N)}　${f} / ${N}コマ`; $("dur").textContent=`絵${c.n+2}枚`; }
-  document.querySelector('[data-seg="domain"][data-v="screen"]').disabled=!monotoneScreen(c); document.querySelectorAll(".evb [data-even]").forEach(b=>{ b.setAttribute("aria-pressed",String(c.preset!=="custom"&&c.domain===b.dataset.even)); b.disabled=b.dataset.even==="screen"&&!monotoneScreen(c); }); $("evNote").hidden=monotoneScreen(c); document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===S.a0+","+S.a1)));
+  document.querySelector('[data-seg="domain"][data-v="screen"]').disabled=!monotoneScreen(c); document.querySelectorAll(".evb [data-even]").forEach(b=>{ b.setAttribute("aria-pressed",String(c.preset!=="custom"&&c.domain===b.dataset.even)); b.disabled=b.dataset.even==="screen"&&!monotoneScreen(c); }); $("evNote").hidden=monotoneScreen(c); document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===S.a0+","+S.a1))); for(const k of ["a0","a1"]) if(document.activeElement!==$(k)) $(k).value=S[k];
   if(!fromDrag) syncSpacing(c); else S.interp=monoInterp(S.s);
   F=frames(c);
   setHairLen(c.hl);
@@ -724,6 +725,11 @@ document.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{ pressSeg(b.da
 
 document.querySelectorAll("#app input,#app select").forEach(x=>x.addEventListener("input",()=>update()));
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ rec(); const [a,z]=b.dataset.p.split(",").map(Number); S.a0=a; S.a1=z; pressSeg("domain","angle"); S.pre="even"; S.s=null; update(); });
+// 始点・終点を数値で指定
+["a0","a1"].forEach(k=>$(k).addEventListener("change",()=>{ const v=Math.round(clamp(+$(k).value,-360,360)), o=k==="a0"?S.a1:S.a0;
+  if(isNaN(v)||Math.abs(v-o)<5){ $(k).value=S[k]; return; } rec(); S[k]=v; pressSeg("domain","angle"); S.pre="even"; S.s=null; update(); }));
+// 左右反転：θ→180°−θ。中割りの割合（S.s）はそのまま使える
+$("flip").onclick=()=>{ rec(); let a=180-S.a0, z=180-S.a1; const sh=Math.max(a,z)>360?-360:Math.min(a,z)<-360?360:0; S.a0=a+sh; S.a1=z+sh; if(S.prev){ S.prev.a0=S.a0; S.prev.a1=S.a1; } update(); };
 new MutationObserver(()=>update(true)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>update(true));
 
